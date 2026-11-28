@@ -36,7 +36,7 @@ The official download page now nags you to log in just to download. Avoid it ent
 winget install -e --id Meta.Oculus
 ```
 
-This downloads the identical official package and installs it silently. If winget is unavailable on your system, use the installer from Meta's site instead; if it opens a login window when it finishes, simply close the window.
+This downloads the official package and installs it silently. If winget is unavailable on your system, use the installer from Meta's site instead; if it opens a login window when it finishes, close the window.
 
 Notes:
 

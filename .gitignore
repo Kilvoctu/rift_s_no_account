@@ -1,3 +1,7 @@
 backups/
 agents.md
 .idea/
+
+# Passthrough build outputs (the vendored DLL under src/vendor is kept)
+passthrough/bin/
+*.obj
