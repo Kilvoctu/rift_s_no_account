@@ -1,21 +1,18 @@
-name: Rift S passthrough
+name: Rift S passthrough release
 
 on:
-  push:
-    branches: [main]
-    tags: ['passthrough-v*']
-  pull_request:
   workflow_dispatch:
     inputs:
       version:
         description: 'Release version, e.g. 1.0.0'
         required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
-  build:
+  build-and-release:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -33,14 +30,10 @@ jobs:
           if errorlevel 1 exit /b 1
 
       - name: Stage release zip
-        if: startsWith(github.ref, 'refs/tags/passthrough-v') || github.event_name == 'workflow_dispatch'
         shell: pwsh
         run: |
-          $version = "${{ github.event.inputs.version }}"
-          if (-not $version -and $env:GITHUB_REF -like 'refs/tags/passthrough-v*') {
-            $version = $env:GITHUB_REF -replace 'refs/tags/passthrough-v', ''
-          }
-          if (-not $version) { $version = '0.0.0-dev' }
+          $version = "${{ inputs.version }}"
+          if (-not $version) { throw 'A version is required.' }
 
           $stage = Join-Path $env:RUNNER_TEMP 'riftpassthrough'
           Remove-Item $stage -Recurse -Force -ErrorAction SilentlyContinue
@@ -62,19 +55,16 @@ jobs:
           $zip = Join-Path $env:RUNNER_TEMP "RiftS-Passthrough-v$version.zip"
           Compress-Archive -Path "$stage\*" -DestinationPath $zip -Force
           "ZIP=$zip" >> $env:GITHUB_ENV
-          "VERSION=$version" >> $env:GITHUB_ENV
 
       - name: Upload build artifact
-        if: startsWith(github.ref, 'refs/tags/passthrough-v') || github.event_name == 'workflow_dispatch'
         uses: actions/upload-artifact@v4
         with:
           name: RiftS-Passthrough
           path: ${{ env.ZIP }}
 
       - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/passthrough-v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('passthrough-v{0}', env.VERSION) || github.ref_name }}
+          tag_name: passthrough-v${{ inputs.version }}
           files: ${{ env.ZIP }}
           generate_release_notes: true
