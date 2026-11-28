@@ -1,11 +1,13 @@
-I recently received a Rift S headset and wanted to use it without creating a Meta/Oculus/whatever account. After fairly heavy LLM usage, a process was created. I'm sharing this guide in case it helps anyone else (the LLM also wrote the guide, which I edited and cleaned up the best I can for human readibility).  
-I don't provide support, any 1-click setup app/script, nor make guarantees it will work for you. All the steps are laid out transparently, so you can see exactly what is being done to your system.
+This guide documents my process to use a Rift S headset without creating a Meta/Oculus/whatever account.<br>
+I don't provide support, any 1-click setup app/script, nor make guarantees it will work for you. These are the steps, so you can see exactly what needs to be done.<br>
+In the [Releases page](https://github.com/Kilvoctu/rift_s_no_account/releases) is a prebuilt passthrough overlay for SteamVR. Use it only after everything works if you want to see your real-life surroundings in VR. It is not needed for the headset to work.
+
 
 
 --------------------
 ## Rift S without a Meta account setup guide
 
-A complete, from-scratch guide to using an Oculus Rift S on a Windows PC with zero Meta account or telemetry.
+A from-scratch guide to use an Oculus Rift S on Windows with no Meta account or telemetry.
 
 | Works (no account needed) | Does not work (needs an account) |
 |---|---|
@@ -30,7 +32,7 @@ A complete, from-scratch guide to using an Oculus Rift S on a Windows PC with ze
 
 ### Step 1 - Install the Oculus software
 
-The official download page now nags you to log in just to download. Avoid it entirely with winget (built into Windows 10/11):
+Open an elevated terminal and run winget (built into Windows 10/11):
 
 ```bat
 winget install -e --id Meta.Oculus
@@ -49,7 +51,7 @@ Notes:
 
 ### Step 2 - Windows camera privacy
 
-Windows gates camera hardware behind a privacy setting, and the Rift S tracking cameras are, to Windows, cameras. You need this for tracking to work.
+You need to enable cameras for the Rift S tracking cameras to work.
 
 1. `Settings` → `Privacy & security` → `Camera` (on Windows 10: `Settings` → `Privacy` → `Camera`)
 2. Turn **on** "Let apps access your camera"
@@ -59,7 +61,7 @@ Windows gates camera hardware behind a privacy setting, and the Rift S tracking 
 
 ### Step 3 - Remove the nagging, phone-home, and more
 
-All commands below run in an **elevated** terminal (right-click → Run as administrator).
+All commands below run in an **elevated** terminal.
 
 #### 3a. Block the in-headset wall (Dash) and block updates
 
@@ -71,15 +73,15 @@ reg add "HKLM\SOFTWARE\WOW6432Node\Oculus VR, LLC\Oculus\Config" /v CoreChannel 
 - `PreventDashLaunch=1` - the dashboard/launcher can never auto-start.
 - `CoreChannel=NO_UPDATES` - the software stops checking for updates.
 
-#### 3b. Sinkhole the phone-home domains
+#### 3b. Block the phone-home domains
 
-Back up the hosts file first (same elevated prompt):
+Back up the hosts file first:
 
 ```bat
 copy C:\Windows\System32\drivers\etc\hosts C:\Windows\System32\drivers\etc\hosts.oculus-backup
 ```
 
-Then append these six lines (works in both CMD and PowerShell):
+Then append these six lines:
 
 ```bat
 echo 127.0.0.1 graph.oculus.com >> C:\Windows\System32\drivers\etc\hosts
@@ -169,7 +171,7 @@ reg query "HKLM\SOFTWARE\Khronos\OpenXR\1\AvailableRuntimes"
 Expected: `ActiveRuntime` = your SteamVR path; the `oculus_openxr_64.json` entry = `0x0`.
 (The 32-bit `WOW6432Node` view is left untouched. Modern games are 64-bit, and it has no effect.)
 
-From now on: **OpenXR game → SteamVR → local Oculus runtime → Rift S.** No Meta server exists anywhere in that chain.
+From now on: **OpenXR game → SteamVR → local Oculus runtime → Rift S.**
 
 ---
 

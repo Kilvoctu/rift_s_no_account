@@ -42,7 +42,7 @@ Logs are written to `%TEMP%\RiftSPassthrough\`.
 
 ## Troubleshooting
 
-- **No room view after clapping:** check `%TEMP%\RiftSPassthrough\overlay.log`. If the shm sequence number stops changing, the watchdog restarts the camera
+- **No room view after tapping:** check `%TEMP%\RiftSPassthrough\overlay.log`. If the shm sequence number stops changing, the watchdog restarts the camera
   frame server automatically. You can also restart the whole thing with `Stop-Passthrough.cmd` followed by `Passthrough.cmd`.
 - **Overlay fails to start / hangs:** close it and rerun `Passthrough.cmd`;  the overlay must run elevated.
 - **Controllers stop tracking:** restore the stock Rift S driver DLL and reconnect the headset to a rear USB 3 port.
